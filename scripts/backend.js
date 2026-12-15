@@ -45,7 +45,7 @@ jQuery(document).ready(function ($) {
     // "Non raccogliere i cordogli" nasconde il tab dell'editor del form; l'editor
     // viene avvisato della modalita' scelta per adattare l'anteprima.
     $('#modalita_form').on('change', function () {
-        $('.impostazioni-header a[to="form"]').prop('hidden', this.value === 'nessuna');
+        $('.impostazioni-header a[to="form"], .impostazioni-header a[to="email"]').prop('hidden', this.value === 'nessuna');
         $(document).trigger('pfn:modalita-form', [this.value]);
     });
 

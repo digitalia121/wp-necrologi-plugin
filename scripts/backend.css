@@ -307,7 +307,7 @@ p.titolo-portale {
 }
 
 /* tab delle impostazioni: controlli in griglia, titoli a tutta larghezza */
-.impostazioni-content content.active:not([tab="form"]) {
+.impostazioni-content content.active:not([tab="form"]):not([tab="email"]) {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 12px 16px;

@@ -267,15 +267,11 @@ if (isset($_POST['cambia_impostazioni'])) {
         }
     }
 
-    /*
+    // Email di ringraziamento: le caselle non spuntate non arrivano, Sanitizza() le considera spente.
+    if (isset($posted['email_ring']) && is_array($posted['email_ring'])) {
+        $impostazioni['email_ringraziamento'] = PortaleFunebreNecrologi_EmailRingraziamento::Sanitizza($posted['email_ring']);
+    }
 
-    - Data Funerale / Data e luogo Funerale / Luogo funerale
-    - Data Rosario / Data e luogo Rosario / Luogo Rosario
-    - Mostra Età
-    - Data Decesso
-    - Mostra con Bottone
-
-    */
     PortaleFunebreNecrologi_Seo::AggiungiRegola($slug_singolo);
     flush_rewrite_rules(  );
 
@@ -385,6 +381,7 @@ foreach (array_keys(PortaleFunebreNecrologi_Seo::SEGNAPOSTO) as $segnaposto) {
             <a class="privacy-settings-tab" to="lista">Lista Necrologi</a>
             <a class="privacy-settings-tab" to="singolo">Necrologio singolo</a>
             <a class="privacy-settings-tab" to="form"<?php if ($modalita_form === 'nessuna') { echo ' hidden'; } ?>>Form di cordoglio</a>
+            <a class="privacy-settings-tab" to="email"<?php if ($modalita_form === 'nessuna') { echo ' hidden'; } ?>>Email di ringraziamento</a>
             <a class="privacy-settings-tab" to="seo">SEO</a>
             <a class="privacy-settings-tab" to="integrazione">Integrazione API</a>
         </nav>
@@ -732,6 +729,10 @@ foreach (array_keys(PortaleFunebreNecrologi_Seo::SEGNAPOSTO) as $segnaposto) {
                 <p class="pfn-fe-noscript">Caricamento dell'editor del form&hellip;</p>
             </div>
             <input type="hidden" name="form_cordoglio" id="pfn-form-config" value=""/>
+        </content>
+
+        <content tab="email">
+            <?php require __DIR__ . '/impostazioni_email.php'; ?>
         </content>
 
         <content tab="seo">

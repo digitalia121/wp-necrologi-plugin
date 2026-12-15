@@ -22,6 +22,7 @@ if (!class_exists('PortaleFunebreNecrologi_API')) {
 }
 
 require_once plugin_dir_path(__FILE__) . 'inc/form_cordoglio.php';
+require_once plugin_dir_path(__FILE__) . 'inc/email_ringraziamento.php';
 require_once plugin_dir_path(__FILE__) . 'inc/necrologi_repository.php';
 require_once plugin_dir_path(__FILE__) . 'inc/necrologio.php';
 require_once plugin_dir_path(__FILE__) . 'inc/render.php';
@@ -51,6 +52,19 @@ add_action('admin_enqueue_scripts', function ($hook) {
     wp_enqueue_style('dashicons');
     wp_enqueue_style('portale-funebre-necrologi-form-editor', $url . 'form-editor.css', [], filemtime($dir . 'form-editor.css'));
     wp_enqueue_script('portale-funebre-necrologi-form-editor', $url . 'form-editor.js', ['jquery', 'jquery-ui-sortable'], filemtime($dir . 'form-editor.js'), true);
+});
+
+// Editor dell'email di ringraziamento: solo nella pagina Impostazioni del plugin.
+add_action('admin_enqueue_scripts', function ($hook) {
+
+    if (strpos($hook, 'portale-funebre-necrologi-impostazioni') === false) { return; }
+
+    $dir = plugin_dir_path(__FILE__) . 'scripts/';
+    $url = plugin_dir_url(__FILE__) . 'scripts/';
+
+    wp_enqueue_style('portale-funebre-necrologi-email-editor', $url . 'email-editor.css', [], filemtime($dir . 'email-editor.css'));
+    wp_enqueue_script('portale-funebre-necrologi-email-editor', $url . 'email-editor.js', ['jquery'], filemtime($dir . 'email-editor.js'), true);
+    wp_localize_script('portale-funebre-necrologi-email-editor', 'pfnEmailEditor', PortaleFunebreNecrologi_EmailRingraziamento::DatiEditor(PortaleFunebreNecrologi::GetImpostazioni()));
 });
 
 // Pagina "Necrologi": tabella e pagina del singolo necrologio.
@@ -426,8 +440,17 @@ PortaleFunebreNecrologi::add_ajax_call('invia_cordoglio_api', function ($var) {
     if ($spam === 'trappola') { return ['status' => 'success']; }
     if ($spam !== '') { return ['status' => 'error', 'validazione' => $spam]; }
 
-    $api = new PortaleFunebreNecrologi_API();
-    return $api->InviaCordoglio(PortaleFunebreNecrologi_FormCordoglio::PreparaInvio($form, $var, $privacy_url));
+    $dati_invio = PortaleFunebreNecrologi_FormCordoglio::PreparaInvio($form, $var, $privacy_url);
+
+    $api   = new PortaleFunebreNecrologi_API();
+    $esito = $api->InviaCordoglio($dati_invio);
+
+    // Cordoglio ricevuto dal portale: email di ringraziamento, se attiva (parte dopo la risposta).
+    if (is_object($esito) && isset($esito->status) && $esito->status === 'success') {
+        PortaleFunebreNecrologi_EmailRingraziamento::DopoCordoglio($impostazioni, $dati_invio);
+    }
+
+    return $esito;
 });
 
 new PortaleFunebreNecrologi;
