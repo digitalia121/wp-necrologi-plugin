@@ -108,10 +108,13 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: 24px;
     align-items: start;
+}
+/* invio spento: impostazioni attenuate, l'anteprima resta con i colori veri */
+.pfn-em-impostazioni {
     transition: opacity .2s;
 }
-.pfn-em.is-spenta .pfn-em-layout {
-    opacity: .55;
+.pfn-em.is-spenta .pfn-em-impostazioni {
+    opacity: .6;
 }
 @media (max-width: 1200px) {
     .pfn-em-layout {
