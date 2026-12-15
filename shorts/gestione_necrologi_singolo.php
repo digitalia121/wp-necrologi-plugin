@@ -280,6 +280,7 @@ if ($necro) {
         </button>
         <div class="input-content">
           <?php PortaleFunebreNecrologi_FormCordoglio::RenderCampi($form_cordoglio, $pvcy_link); ?>
+          <?php PortaleFunebreNecrologi_FormCordoglio::RenderTrappola(); ?>
           <div class="convalidazione"></div>
           <button type="button" class="invia-a-api disabled"><?php echo esc_html($testi_form['submit']); ?></button>
         </div>

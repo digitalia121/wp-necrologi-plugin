@@ -23,7 +23,7 @@ class PortaleFunebreNecrologi_API {
             'client_id' => self::$CLIENT_ID
         ]);*/
         
-        $this->urlParams = '?api_key='.self::$API_KEY.'&client_id='.self::$CLIENT_ID;
+        $this->urlParams = '?api_key='.rawurlencode((string) self::$API_KEY).'&client_id='.rawurlencode((string) self::$CLIENT_ID);
         
         /*$res = json_decode($res, true);
 

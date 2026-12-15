@@ -7,9 +7,16 @@ window.DgPlugin = new function () {
 
     this.get_var = function (vname) { return plug_vars[vname]; };
 
-    this.ajax = function (action_required, callback, data_c) {
+    /*
+     * on_error (facoltativo) viene chiamata se la richiesta fallisce. Se il
+     * nonce e' scaduto (pagina servita da una cache di pagina) se ne chiede
+     * uno nuovo e si riprova una sola volta.
+     */
+    this.ajax = function (action_required, callback, data_c, on_error, gia_riprovato) {
 
         if (!callback) { return; }
+
+        let self = this;
 
         let dati_call = {
             action: 'portale_funebre_necrologi_ajax',
@@ -24,7 +31,17 @@ window.DgPlugin = new function () {
             url:  config.ajaxUrl || '',
             data: dati_call,
             success: function (response) { if (!response.success) { console.log("NO SUCCESS"); } if (callback) { callback(response.data); } },
-            error: function (error) { console.error('Error:', error); }
+            error: function (error) {
+                if (error && error.status === 403 && !gia_riprovato && action_required !== 'rinnova_nonce') {
+                    self.ajax('rinnova_nonce', function (res) {
+                        if (res && res.nonce) { config.nonce = res.nonce; }
+                        self.ajax(action_required, callback, data_c, on_error, true);
+                    }, null, on_error, true);
+                    return;
+                }
+                console.error('Error:', error);
+                if (on_error) { on_error(error); }
+            }
         });
 
     };
@@ -540,7 +557,9 @@ window.DgNecrologi = new function () {
                     esito('messaggio-error', 'h1', $form.attr('data-error-title') || 'Errore', $form.attr('data-error-text') || 'Abbiamo riscontrato un errore. Si prega di riprovare piu tardi');
                 }
 
-            },dati);
+            },dati, function () {
+                esito('messaggio-error', 'h1', $form.attr('data-error-title') || 'Errore', $form.attr('data-error-text') || 'Abbiamo riscontrato un errore. Si prega di riprovare piu tardi');
+            });
 
         }
         

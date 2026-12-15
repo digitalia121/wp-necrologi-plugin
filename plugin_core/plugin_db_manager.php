@@ -133,16 +133,18 @@ class DbOpzionePlugin implements \ArrayAccess {
         $this->crea_nuovo = ($this->ID) ? false : true;
     }
 
-    public function ToArray() { return $this->dati; }
+    public function ToArray() { return is_array($this->dati) ? $this->dati : []; }
 
     // Implementazione di ArrayAccess
-    public function offsetSet(mixed $offset, mixed $value): void { $this->dati[$offset] = $value; }
+    // Niente tipo "mixed" (solo PHP 8): il plugin dichiara compatibilita' con PHP 7.4.
+    public function offsetSet($offset, $value): void { $this->dati[$offset] = $value; }
 
-    public function offsetExists(mixed $offset): bool { return (isset($this->dati[$offset])) ? true : false; }
+    public function offsetExists($offset): bool { return (isset($this->dati[$offset])) ? true : false; }
 
-    public function offsetUnset(mixed $offset): void { unset($this->dati[$offset]); }
+    public function offsetUnset($offset): void { unset($this->dati[$offset]); }
 
-    public function offsetGet(mixed $offset): mixed { return (isset($this->dati[$offset])) ? $this->dati[$offset] : null; }
+    #[\ReturnTypeWillChange]
+    public function offsetGet($offset) { return (isset($this->dati[$offset])) ? $this->dati[$offset] : null; }
 
     function salva() {
 

@@ -22,7 +22,14 @@ class PortaleFunebreNecrologi_FormCordoglio {
     const TIPI_STATICI     = ['heading', 'paragraph'];
 
     // Nomi gia' usati dal form o dalla chiamata ajax: un campo personalizzato non puo' usarli.
-    const CHIAVI_RISERVATE = ['tipo', 'slug', 'action', 'dgplugin_action', 'nonce', 'token', 'api_key', 'client_id'];
+    const CHIAVI_RISERVATE = ['tipo', 'slug', 'action', 'dgplugin_action', 'nonce', 'token', 'api_key', 'client_id', self::CAMPO_TRAPPOLA];
+
+    /** Campo nascosto "trappola": le persone non lo vedono e lo lasciano vuoto, i bot lo compilano. */
+    const CAMPO_TRAPPOLA = 'pfn_sito_web';
+
+    /** Limite di invii per indirizzo IP (filtrabili). */
+    const MAX_INVII_PER_IP   = 5;
+    const FINESTRA_INVII_IP  = 10 * MINUTE_IN_SECONDS;
 
     const LIMITI_STILE = [
         'max_width'    => [280, 1600],
@@ -616,7 +623,44 @@ class PortaleFunebreNecrologi_FormCordoglio {
      * chiavi, quelli personalizzati vengono (opzionalmente) accodati al
      * messaggio cosi' da arrivare comunque alla famiglia.
      */
+    /** Campo trappola da inserire nel form, invisibile alle persone e agli screen reader. */
+    static function RenderTrappola() {
+        echo '<div class="pfn-cf-hp" aria-hidden="true" style="position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden;">'
+            . '<label>Lascia vuoto questo campo <input type="text" name="' . esc_attr(self::CAMPO_TRAPPOLA) . '" value="" tabindex="-1" autocomplete="off"></label>'
+            . '</div>';
+    }
+
+    /**
+     * Controlli anti-spam prima dell'invio al portale.
+     *
+     * @return string '' se l'invio puo' procedere, 'trappola' se e' un bot
+     *                (va finto un invio riuscito), altrimenti il messaggio da mostrare.
+     */
+    static function Antispam(array $dati) {
+
+        if (isset($dati[self::CAMPO_TRAPPOLA]) && $dati[self::CAMPO_TRAPPOLA] !== '') { return 'trappola'; }
+
+        $max      = (int) apply_filters('portale_funebre_necrologi_max_invii_ip', self::MAX_INVII_PER_IP);
+        $finestra = (int) apply_filters('portale_funebre_necrologi_finestra_invii_ip', self::FINESTRA_INVII_IP);
+        $ip       = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+
+        if ($max <= 0 || $finestra <= 0 || $ip === '') { return ''; }
+
+        $chiave = 'pfn_rl_' . md5($ip);
+        $invii  = get_transient($chiave);
+        $invii  = is_array($invii) ? array_filter($invii, static function ($t) use ($finestra) { return $t > time() - $finestra; }) : [];
+
+        if (count($invii) >= $max) { return 'Hai inviato troppi messaggi in poco tempo. Riprova tra qualche minuto.'; }
+
+        $invii[] = time();
+        set_transient($chiave, array_values($invii), $finestra);
+
+        return '';
+    }
+
     static function PreparaInvio(array $config, array $dati, $privacy_url) {
+
+        unset($dati[self::CAMPO_TRAPPOLA]);
 
         $extra = [];
 
