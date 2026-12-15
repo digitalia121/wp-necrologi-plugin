@@ -1,0 +1,4 @@
+# File esclusi dal pacchetto pubblicato su WordPress.org (git archive / bin/deploy-svn.sh)
+/bin            export-ignore
+/.gitignore     export-ignore
+/.gitattributes export-ignore
