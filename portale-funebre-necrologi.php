@@ -2,7 +2,7 @@
 Plugin Name: Portale Funebre Necrologi
 Plugin URI: https://www.portalefunebre.com
 Description: Gestione dei necrologi sul tuo sito.
-Version: 1.1.4
+Version: 1.1.5
 Requires at least: 6.0
 Requires PHP: 7.4
 Author: Digitalia Srl

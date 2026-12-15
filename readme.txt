@@ -4,7 +4,7 @@ Tags: obituaries, condolences, funeral, memorials, necrologi
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,3 +99,11 @@ To receive support, contact us at [support@portalefunebre.com](mailto:support@po
 = 1.1.4 =
 * Sharing: sharper obituary photo on Facebook, WhatsApp and other social networks; the image is now 640px high (it was 300px wide), small photos are enlarged and photos wider than 590px are cropped equally on both sides
 * Sharing: higher image quality, with the file size kept under the WhatsApp limit by reducing the dimensions of very heavy images
+
+= 1.1.5 =
+* New: automatic thank-you email to people who leave a condolence, sent with the WordPress mail function once the portal confirms the message. Three templates, simple message editor with headings, placeholders, colors, backgrounds, fonts, optional image, sender settings, live preview and test email
+* Condolence form: anti-spam protection with a hidden honeypot field and a limit of submissions per IP address
+* Condolence form: when the page comes from a page cache with an expired security token, a new token is requested and the message is sent anyway; network errors now show the error message
+* Fixed a fatal error on PHP 7.4
+* Fixed the old /ofadmin login link, which redirected to the WordPress dashboard instead of the portal login
+* API credentials are now correctly encoded in portal requests
