@@ -4,6 +4,9 @@
 #
 #   bin/deploy-svn.sh            prepara trunk e tag, mostra le modifiche e chiede conferma
 #   bin/deploy-svn.sh --prova    prepara tutto ma NON pubblica (nessun commit SVN)
+#   bin/deploy-svn.sh --si       pubblica senza chiedere conferma e senza chiedere la
+#                                password: usa quella salvata nel Portachiavi di macOS
+#                                (si salva la prima volta che si pubblica dal Terminale)
 #
 # I file pubblicati sono quelli tracciati da git (git archive), esclusi quelli
 # marcati "export-ignore" in .gitattributes. Le modifiche non committate in git
@@ -19,7 +22,9 @@ SLUG="portale-funebre-necrologi"
 SVN_URL="https://plugins.svn.wordpress.org/$SLUG"
 SVN_DIR="${SVN_DIR:-$HOME/wordpress-svn/$SLUG}"
 PROVA=0
+SENZA_DOMANDE=0
 [[ "${1:-}" == "--prova" ]] && PROVA=1
+[[ "${1:-}" == "--si" ]] && SENZA_DOMANDE=1
 
 GIT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$GIT_DIR"
@@ -96,17 +101,26 @@ if [[ $PROVA -eq 1 ]]; then
     exit 0
 fi
 
-read -r -p "Pubblicare la versione $VERSIONE su WordPress.org? [s/N] " RISPOSTA
+RISPOSTA="s"
+[[ $SENZA_DOMANDE -eq 1 ]] || read -r -p "Pubblicare la versione $VERSIONE su WordPress.org? [s/N] " RISPOSTA
 if [[ "$RISPOSTA" != "s" && "$RISPOSTA" != "S" ]]; then
     echo "Annullato. La preparazione resta in $SVN_DIR; per annullarla:"
     echo "  cd \"$SVN_DIR\" && svn revert -R . && svn cleanup --remove-unversioned"
     exit 0
 fi
 
-UTENTE=()
-[[ -n "${SVN_USER:-}" ]] && UTENTE=(--username "$SVN_USER")
+OPZIONI=()
+[[ -n "${SVN_USER:-}" ]] && OPZIONI+=(--username "$SVN_USER")
+# Senza domande: niente richiesta di password, si usa quella salvata nel Portachiavi.
+[[ $SENZA_DOMANDE -eq 1 ]] && OPZIONI+=(--non-interactive)
 
-svn commit "${UTENTE[@]+"${UTENTE[@]}"}" -m "Versione $VERSIONE" trunk tags
+if ! svn commit "${OPZIONI[@]+"${OPZIONI[@]}"}" -m "Versione $VERSIONE" trunk tags; then
+    echo
+    echo "Pubblicazione non riuscita. Se manca la password salvata, pubblica una volta dal Terminale"
+    echo "senza --si e inseriscila quando richiesta. Per annullare la preparazione:"
+    echo "  cd \"$SVN_DIR\" && svn revert -R . && svn cleanup --remove-unversioned"
+    exit 1
+fi
 
 echo
 echo "Pubblicata la versione $VERSIONE. Ricorda di creare anche il tag git:"
